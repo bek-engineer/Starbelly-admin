@@ -1,0 +1,34 @@
+# The API and admin panel on a server that already runs the Hannaru demo, see docs/DEPLOY.md.
+# Hannaru's Caddy is the only door to the outside. No port is opened here.
+name: starbelly-production
+
+services:
+  # Not "api": on a shared network the service name is also its address.
+  starbelly-api:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      PORT: 3007
+      DEMO_RESET: "true"
+    volumes:
+      - uploads:/app/uploads
+    networks: [edge]
+    mem_limit: 400m # a problem here must not take Hannaru down
+    healthcheck:
+      # The server starts listening only after MongoDB is connected.
+      test: [CMD, wget, -qO-, "http://127.0.0.1:3007/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  uploads:
+
+networks:
+  edge:
+    name: hannaru-edge
+    external: true

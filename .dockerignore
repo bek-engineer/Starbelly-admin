@@ -3,6 +3,7 @@ dist
 uploads
 _photos
 .env
+.env.*
 .git
 tests
 coverage

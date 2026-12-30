@@ -1,0 +1,10 @@
+# Copied to Hannaru/infra/production/sites/ on the server, see docs/DEPLOY.md.
+starbelly-api.duckdns.org {
+	encode zstd gzip
+	request_body {
+		max_size 30MB
+	}
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+	reverse_proxy starbelly-api:3007
+}

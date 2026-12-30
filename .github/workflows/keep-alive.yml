@@ -1,5 +1,9 @@
-# Zaxira: server biror sababdan uxlab qolsa (deploy, restart), tashqaridan uyg'otadi.
-# Asosiy usul — src/libs/utils/keepAlive.ts (server o'zini har 10 daqiqada ping qiladi).
+# Ertalab serverni uyg'otadi, kunduzi restart'dan keyin uxlab qolsa ham uyg'otadi.
+# Uyg'oq ushlab turish — src/libs/utils/keepAlive.ts (07:00–24:00 KST, server o'zini ping qiladi).
+# Uxlagan Render serverini oddiy curl uyg'otmaydi, shuning uchun haqiqiy brauzer ochiladi.
+#
+# GitHub cron'ni kechiktiradi: */10 amalda 3–4 soatda bir marta ishlaydi. Shu sababli
+# tez-tez navbatga turamiz, 05:00–07:00 da boshlangan ish esa 07:00 gacha kutadi.
 name: Keep Render awake
 
 on:
@@ -7,12 +11,40 @@ on:
     - cron: "*/10 * * * *"
   workflow_dispatch:
 
+concurrency:
+  group: keep-render-awake
+
 jobs:
-  ping:
+  wake:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 135 # 2 soatgacha kutish + uyg'otish
     steps:
-      - name: Ping /health
+      - name: Check Korean time (night - skip, 05-07 - wait until 07:00)
+        id: time
         run: |
-          curl -fsS --retry 3 --retry-delay 20 --max-time 60 \
-            https://starbelly-api.onrender.com/health
+          hour=$(TZ=Asia/Seoul date +%-H)
+          if [ "$hour" -lt 5 ]; then
+            echo "Night in Korea (${hour}h) - let the server sleep"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ "$hour" -lt 7 ]; then
+            seconds=$(( $(TZ=Asia/Seoul date -d '07:00' +%s) - $(date +%s) ))
+            echo "Waiting ${seconds}s until 07:00 KST"
+            sleep "$(( seconds > 0 ? seconds : 0 ))"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.time.outputs.skip != 'true'
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Install puppeteer-core (uses the runner's preinstalled Chrome)
+        if: steps.time.outputs.skip != 'true'
+        working-directory: .github/scripts
+        run: npm install --no-save --no-audit --no-fund puppeteer-core@24.1.0
+
+      - name: Open /health in headless Chrome until it answers
+        if: steps.time.outputs.skip != 'true'
+        working-directory: .github/scripts
+        env:
+          WAKE_URL: https://starbelly-api.onrender.com/health
+        run: CHROME_PATH="$(which google-chrome)" node wake-render.mjs

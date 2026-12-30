@@ -67,12 +67,16 @@ export const resetDemoData = async (): Promise<boolean> => {
 const DAY = 24 * 60 * 60 * 1000;
 const RESET_HOUR_UTC = 20; // 05:00 KST
 
-const msUntilNextReset = (now = new Date()) => {
+const nextResetAt = (now: Date) => {
   const next = new Date(now);
   next.setUTCHours(RESET_HOUR_UTC, 0, 0, 0);
   if (next <= now) next.setUTCDate(next.getUTCDate() + 1);
-  return next.getTime() - now.getTime();
+  return next.getTime();
 };
+
+/** True if the latest 05:00 KST has passed without a reset (the server was asleep). */
+export const isResetOverdue = (lastResetAt: Date | undefined, now = new Date()) =>
+  !lastResetAt || lastResetAt.getTime() < nextResetAt(now) - DAY;
 
 export const startDailyDemoReset = () => {
   if (process.env.DEMO_RESET !== "true") return;
@@ -84,17 +88,17 @@ export const startDailyDemoReset = () => {
       console.log("demoReset: failed", (err as Error).message);
     }
   };
-  const schedule = () => setTimeout(() => run().finally(schedule), msUntilNextReset()).unref();
+  const schedule = () => setTimeout(() => run().finally(schedule), nextResetAt(new Date()) - Date.now()).unref();
 
-  // A free Render server may sleep through 05:00 — catch up after waking if the last reset is old.
+  // The server normally sleeps at 05:00 (see keepAlive.ts) — catch up on the first start after it.
   db()
     .collection(META)
     .findOne({ _id: "lastReset" as never })
     .then((last) => {
-      if (!last || Date.now() - new Date(last.at).getTime() > DAY) return run();
+      if (isResetOverdue(last?.at)) return run();
     })
     .catch((err) => console.log("demoReset: check failed", (err as Error).message));
 
   schedule();
-  console.info("demoReset: daily reset at 05:00 KST");
+  console.info("demoReset: daily reset at 05:00 KST, or on the first start after it");
 };

@@ -10,8 +10,8 @@
 **🔗 Live Demo:** [starbelly-web.vercel.app](https://starbelly-web.vercel.app) · **Admin:** [starbelly-api.onrender.com/admin](https://starbelly-api.onrender.com/admin) · **Frontend:** [Starbelly-react-vite](https://github.com/bek-engineer/Starbelly-react-vite)
 
 > 🧪 **고객 데모:** `qa_demo` / `qa12345` · **관리자 데모 (읽기 전용):** `demo` / `demo1234`<br/>
-> 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 데모 데이터는 매일 05:00 (KST) 초기화 · 무료 서버라 첫 접속 시 30~50초 걸릴 수 있습니다.<br/>
-> **Customer demo** `qa_demo` / `qa12345` · **Admin demo (read-only)** `demo` / `demo1234` · Toss Payments **test mode** · demo data is reset every day at 05:00 KST · the free server may take 30–50 s to wake up.
+> 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 데모 데이터는 매일 아침 초기화 · 무료 서버라 00:00~07:00 (KST)에는 쉬며, 첫 접속 시 30~50초 걸릴 수 있습니다.<br/>
+> **Customer demo** `qa_demo` / `qa12345` · **Admin demo (read-only)** `demo` / `demo1234` · Toss Payments **test mode** · demo data is reset every morning · the free server sleeps 00:00–07:00 KST and may take 30–50 s to wake up.
 
 ## ⏱️ 30초 요약 · At a glance
 
@@ -109,7 +109,7 @@ MongoDB 10개 컬렉션 · 점선은 `ref` 없이 저장되는 논리적 참조(
 Socket.IO 연결 시 관리자는 세션 쿠키, 고객은 JWT 쿠키로 인증하고 각자의 Room(`admin`, `member:{id}`)에만 이벤트를 받습니다. 소켓은 "신호"만 전달하고, 실제 상태는 항상 DB와 REST API가 기준입니다.
 
 **6. 공개 데모는 읽기 전용 + 매일 복원**
-채용 담당자가 관리자 화면을 직접 볼 수 있도록 `DEMO_ADMIN` 역할을 추가했습니다. 권한 검사는 화면이 아닌 **서버 미들웨어**에서 합니다: GET은 통과하고 그 외 요청은 403으로 거부합니다. 방문자가 고객 데모로 만든 주문 · 예약 · 포인트는 매일 05:00 (KST)에 저장해 둔 스냅샷으로 **하나의 트랜잭션**에서 복원되므로 실패해도 데이터가 반쯤 지워지지 않습니다 (`libs/utils/demoReset.ts`).
+채용 담당자가 관리자 화면을 직접 볼 수 있도록 `DEMO_ADMIN` 역할을 추가했습니다. 권한 검사는 화면이 아닌 **서버 미들웨어**에서 합니다: GET은 통과하고 그 외 요청은 403으로 거부합니다. 방문자가 고객 데모로 만든 주문 · 예약 · 포인트는 매일 아침 저장해 둔 스냅샷으로 **하나의 트랜잭션**에서 복원되므로 실패해도 데이터가 반쯤 지워지지 않습니다 (`libs/utils/demoReset.ts`).
 
 ---
 

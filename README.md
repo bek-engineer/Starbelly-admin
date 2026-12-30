@@ -7,7 +7,7 @@
 >
 > A full-stack service for **Starbelly**, a fictional restaurant in Centum City, Busan. Customers order from the menu, **pay with Toss Payments** and **book a table**; the restaurant runs on a **real-time kitchen screen** and **sales analytics**.
 
-**🔗 Live Demo:** [starbelly-web.vercel.app](https://starbelly-web.vercel.app) · **Admin:** [starbelly-api.onrender.com/admin](https://starbelly-api.onrender.com/admin) · **Frontend:** [Starbelly-react-vite](https://github.com/Edwardd-stack/Starbelly-react-vite)
+**🔗 Live Demo:** [starbelly-web.vercel.app](https://starbelly-web.vercel.app) · **Admin:** [starbelly-api.onrender.com/admin](https://starbelly-api.onrender.com/admin) · **Frontend:** [Starbelly-react-vite](https://github.com/bek-engineer/Starbelly-react-vite)
 
 > 🧪 **고객 데모:** `qa_demo` / `qa12345` · **관리자 데모 (읽기 전용):** `demo` / `demo1234`<br/>
 > 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 데모 데이터는 매일 05:00 (KST) 초기화 · 무료 서버라 첫 접속 시 30~50초 걸릴 수 있습니다.<br/>
@@ -207,6 +207,6 @@ tests/                      # Jest + Supertest
 
 <div align="center">
 
-Made by **[Edwardd-stack](https://github.com/Edwardd-stack)** · 2025–2026
+Made by **[bek-engineer](https://github.com/bek-engineer)** · 2025–2026
 
 </div>

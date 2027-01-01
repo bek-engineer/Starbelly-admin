@@ -6,7 +6,7 @@ import mongoose from "mongoose";
  * Every day the app copies that state back, so whatever visitors did with the
  * demo accounts (orders, bookings, points, likes, sign-ups) disappears.
  * Sessions are not touched, so nobody is logged out by the reset.
- * Runs only when DEMO_RESET=true (set on Render), never in local development.
+ * Runs only when DEMO_RESET=true (set in production), never in local development.
  */
 const META = "demo_meta";
 const SKIP = new Set(["sessions", META]);
@@ -74,7 +74,7 @@ const nextResetAt = (now: Date) => {
   return next.getTime();
 };
 
-/** True if the latest 05:00 KST has passed without a reset (the server was asleep). */
+/** True if the latest 05:00 KST has passed without a reset (the server was off or asleep). */
 export const isResetOverdue = (lastResetAt: Date | undefined, now = new Date()) =>
   !lastResetAt || lastResetAt.getTime() < nextResetAt(now) - DAY;
 
@@ -90,7 +90,7 @@ export const startDailyDemoReset = () => {
   };
   const schedule = () => setTimeout(() => run().finally(schedule), nextResetAt(new Date()) - Date.now()).unref();
 
-  // The server normally sleeps at 05:00 (see keepAlive.ts) — catch up on the first start after it.
+  // If the server was off at 05:00 (restart, sleeping free host), catch up on the first start after it.
   db()
     .collection(META)
     .findOne({ _id: "lastReset" as never })

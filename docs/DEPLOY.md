@@ -41,4 +41,5 @@ The API is away for a few seconds.
 
 - If the start fails, the reason is usually the database: `docker compose -f docker-compose.prod.yml logs --tail 50`.
 - The demo data is reset at 05:00 in Korea by the API itself (`DEMO_RESET`).
-- The keep-alive ping works only on Render and does nothing here.
+- An old copy on Render (`starbelly-api.onrender.com`) stays only for old links. Nothing keeps it awake: it
+  sleeps, and the first visit takes 30-50 seconds. It uses the same database.

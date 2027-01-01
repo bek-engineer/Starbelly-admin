@@ -6,7 +6,6 @@ import app, { sessionMiddleware } from "./app";
 import { initSocket } from "./libs/socket";
 import ReservationService from "./models/Reservation.service";
 import { restoreSeedImages } from "./libs/utils/seedImages";
-import { startKeepAlive } from "./libs/utils/keepAlive";
 import { startDailyDemoReset } from "./libs/utils/demoReset";
 
 mongoose
@@ -27,7 +26,6 @@ mongoose
     server.listen(PORT, function () {
       console.info(`The server is running successfully on port: ${PORT}`);
       console.info(`Admin project on http://localhost:${PORT}/admin \n`);
-      startKeepAlive();
       startDailyDemoReset();
     });
   })

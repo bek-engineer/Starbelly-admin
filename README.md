@@ -7,11 +7,11 @@
 >
 > A full-stack service for **Starbelly**, a fictional restaurant in Centum City, Busan. Customers order from the menu, **pay with Toss Payments** and **book a table**; the restaurant runs on a **real-time kitchen screen** and **sales analytics**.
 
-**🔗 Live Demo:** [starbelly-web.vercel.app](https://starbelly-web.vercel.app) · **Admin:** [starbelly-api.onrender.com/admin](https://starbelly-api.onrender.com/admin) · **Frontend:** [Starbelly-react-vite](https://github.com/bek-engineer/Starbelly-react-vite)
+**🔗 Live Demo:** [starbelly-web.vercel.app](https://starbelly-web.vercel.app) · **Admin:** [starbelly-api.duckdns.org/admin](https://starbelly-api.duckdns.org/admin) · **Frontend:** [Starbelly-react-vite](https://github.com/bek-engineer/Starbelly-react-vite)
 
 > 🧪 **고객 데모:** `qa_demo` / `qa12345` · **관리자 데모 (읽기 전용):** `demo` / `demo1234`<br/>
-> 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 데모 데이터는 매일 아침 초기화 · 무료 서버라 00:00~07:00 (KST)에는 쉬며, 첫 접속 시 30~50초 걸릴 수 있습니다.<br/>
-> **Customer demo** `qa_demo` / `qa12345` · **Admin demo (read-only)** `demo` / `demo1234` · Toss Payments **test mode** · demo data is reset every morning · the free server sleeps 00:00–07:00 KST and may take 30–50 s to wake up.
+> 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 데모 데이터는 매일 아침 초기화됩니다.<br/>
+> **Customer demo** `qa_demo` / `qa12345` · **Admin demo (read-only)** `demo` / `demo1234` · Toss Payments **test mode** · demo data is reset every morning.
 
 ## ⏱️ 30초 요약 · At a glance
 
@@ -35,7 +35,7 @@
 | **Auth** | 사용자: JWT (httpOnly cookie) · 관리자: express-session (MongoDB store) |
 | **Payment** | Toss Payments 결제위젯 (테스트 환경) |
 | **Test / CI** | Jest · Supertest · mongodb-memory-server(Replica Set) · GitHub Actions |
-| **Infra** | Docker · docker compose · Render · MongoDB Atlas |
+| **Infra** | Docker · docker compose · Caddy (HTTPS) · AWS Lightsail · MongoDB Atlas |
 
 ---
 
@@ -62,7 +62,7 @@ flowchart LR
     R[React SPA<br/>Vercel]
     A[Admin EJS<br/>Kitchen / Reservations / Analytics]
   end
-  subgraph Server[Express API - Render]
+  subgraph Server[Express API - AWS Lightsail]
     RT[router.ts<br/>SPA API] --> C[controllers]
     RA[router-admin.ts<br/>SSR] --> C
     C --> S[services<br/>비즈니스 로직]

@@ -172,7 +172,7 @@ class OrderService {
             localField: "memberId",
             foreignField: "_id",
             as: "memberData",
-            pipeline: [{ $project: { memberNick: 1, memberPhone: 1 } }],
+            pipeline: [{ $project: { memberNick: 1 } }],
           },
         },
         { $unwind: "$memberData" },

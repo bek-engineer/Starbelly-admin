@@ -33,7 +33,7 @@
             <td><b><%= r.timeSlot %></b></td>
             <td>№<%= r.tableData.tableNumber %> <span class="board-sub">(<%= r.tableData.tableSeats %> seats)</span></td>
             <td><%= r.guestCount %> guests</td>
-            <td><%= r.memberData.memberNick %><br /><span class="board-sub"><%= r.memberData.memberPhone %></span></td>
+            <td><%= r.memberData.memberNick %><br /><span class="board-sub"><%= locals.member && locals.member.memberType === 'ADMIN' ? r.memberData.memberPhone : '***' %></span></td>
             <td class="board-sub"><%= r.reservationMemo || '—' %></td>
             <td><span class="status-badge status-<%= r.reservationStatus %>"><%= r.reservationStatus %></span></td>
             <td style="white-space: nowrap">

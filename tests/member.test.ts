@@ -1,5 +1,7 @@
 import request from "supertest";
 import app from "../src/app";
+import MemberModel from "../src/schema/Member.model";
+import { MemberType } from "../src/libs/enums/member.enum";
 import { clearDb, connectDb, disconnectDb, signupAgent } from "./helpers";
 
 beforeAll(connectDb);
@@ -44,6 +46,29 @@ describe("Member auth", () => {
       .send({ memberNick: signup.body.member.memberNick, memberPassword: "wrong" });
 
     expect(res.status).toBe(401);
+  });
+});
+
+describe("Public member data", () => {
+  it("never contains phone numbers", async () => {
+    await signupAgent();
+    await MemberModel.updateMany({}, { memberPoints: 5, memberAddress: "Seoul" });
+    await MemberModel.create({
+      memberType: MemberType.ADMIN,
+      memberNick: "owner",
+      memberPhone: "01099998888",
+      memberPassword: "hash",
+    });
+
+    const top = await request(app).get("/member/top-users");
+    expect(top.body).toHaveLength(1);
+    expect(top.body[0].memberNick).toMatch(/^user/);
+    expect(top.body[0]).not.toHaveProperty("memberPhone");
+    expect(top.body[0]).not.toHaveProperty("memberAddress");
+
+    const restaurant = await request(app).get("/member/restaurant");
+    expect(restaurant.body.memberNick).toBe("owner");
+    expect(restaurant.body).not.toHaveProperty("memberPhone");
   });
 });
 

@@ -26,6 +26,7 @@ class MemberService {
   public async getRestaurant(): Promise<Member> {
     const result = await this.memberModel
       .findOne({ memberType: MemberType.ADMIN })
+      .select("-memberPhone") // ommaviy javob
       .lean<Member>()
       .exec();
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
@@ -120,6 +121,7 @@ class MemberService {
       })
       .sort({ memberPoints: -1 })
       .limit(4)
+      .select("-memberPhone -memberAddress") // ommaviy javob
       .lean<Member[]>()
       .exec();
   }

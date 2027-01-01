@@ -44,6 +44,33 @@ describe("Read-only demo admin", () => {
   });
 });
 
+describe("Phone numbers in the admin panel", () => {
+  const createCustomer = () =>
+    MemberModel.create({ memberNick: "customer", memberPhone: "01012345678", memberPassword: "hash" });
+
+  it("are hidden from the public demo admin", async () => {
+    await createCustomer();
+    const agent = await demoAdminAgent();
+    const res = await agent.get("/admin/user/all");
+    expect(res.text).toContain("customer");
+    expect(res.text).not.toContain("01012345678");
+  });
+
+  it("are visible to the real admin", async () => {
+    await createCustomer();
+    await MemberModel.create({
+      memberType: MemberType.ADMIN,
+      memberNick: "owner",
+      memberPhone: "01099998888",
+      memberPassword: await bcrypt.hash("1234", 4),
+    });
+    const agent = request.agent(app);
+    await agent.post("/admin/login").type("form").send({ memberNick: "owner", memberPassword: "1234" });
+    const res = await agent.get("/admin/user/all");
+    expect(res.text).toContain("01012345678");
+  });
+});
+
 describe("Daily demo reset", () => {
   it("restores the saved snapshot", async () => {
     const dish = await createProduct(10000, "Burger");
